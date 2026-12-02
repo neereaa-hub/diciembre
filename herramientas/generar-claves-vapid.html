@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generar claves VAPID</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; background: #F4EBDF; color: #4B1E20; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 24px; } button { background: #5E1A21; color: #fff; border: 0; border-radius: 999px; padding: 12px 22px; font-size: 16px; cursor: pointer; }
+  label { display: block; margin-top: 18px; font-weight: 600; } textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 13px; padding: 10px; border-radius: 12px; border: 1px solid #E2D2BC; background: #FBF6EF; box-sizing: border-box; }
+  .aviso { background: #fff7ea; border: 1px solid #E2D2BC; border-radius: 12px; padding: 12px; margin-top: 18px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>🔑 Generar claves VAPID</h1>
+<p>Las claves se generan en tu navegador; no se envían a ningún sitio. Hazlo una sola vez y guárdalas.</p>
+<button id="generar">Generar claves</button>
+<label>Clave PÚBLICA → <code>web/js/config.js</code> (VAPID_PUBLIC_KEY) y secreto <code>VAPID_PUBLIC_KEY</code> de Supabase</label>
+<textarea id="pub" rows="3" readonly></textarea>
+<label>Clave PRIVADA → solo en el secreto <code>VAPID_PRIVATE_KEY</code> de Supabase</label>
+<textarea id="priv" rows="2" readonly></textarea>
+<div class="aviso">⚠️ La clave privada no la pegues nunca en la web ni en GitHub. Si cambias las claves más adelante, habrá que volver a activar las notificaciones en el iPhone.</div>
+<script>
+const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+document.getElementById('generar').onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  document.getElementById('pub').value = b64u(await crypto.subtle.exportKey('raw', k.publicKey));
+  document.getElementById('priv').value = (await crypto.subtle.exportKey('jwk', k.privateKey)).d;
+};
+</script>
+</body>
+</html>
